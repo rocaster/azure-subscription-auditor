@@ -163,3 +163,7 @@ tests/                    Pester tests
 - App Service deployment slots are not inspected yet.
 - SQL Server firewall rules and public endpoints of PaaS databases are not checked yet.
 - Azure Resource Graph data can lag a few minutes behind recent changes.
+
+## License
+
+[MIT](LICENSE)

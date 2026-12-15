@@ -31,6 +31,9 @@ function Get-AuditSummary {
         $spend[$cur] = [math]::Round(($spend[$cur] ?? 0) + [double]$c.MonthToDate, 2)
     }
 
+    # With cost data but nothing idle, show an explicit zero instead of "n/a".
+    foreach ($cur in $spend.Keys) { if (-not $savings.Contains($cur)) { $savings[$cur] = 0 } }
+
     [pscustomobject][ordered]@{
         TotalFindings            = $Findings.Count
         BySeverity               = $bySeverity
@@ -200,12 +203,12 @@ function Export-AuditReport {
     $csvPath = Join-Path $OutputFolder 'findings.csv'
     $Findings | Sort-Object Category, SeverityRank |
         Select-Object Category, Severity, Rule, Title, ResourceName, ResourceType, ResourceGroup, SubscriptionId, Detail, Recommendation, MonthlyCost, Currency, ResourceId |
-        Export-Csv -Path $csvPath -NoTypeInformation -Encoding utf8BOM
+        Export-Csv -Path $csvPath -Encoding utf8BOM
 
     $costCsvPath = Join-Path $OutputFolder 'cost-by-resource-group.csv'
     $groups = @($CostData | Where-Object { $_ } | ForEach-Object { $_.ByGroup } | Where-Object { $_ })
     if ($groups.Count -gt 0) {
-        $groups | Export-Csv -Path $costCsvPath -NoTypeInformation -Encoding utf8BOM
+        $groups | Export-Csv -Path $costCsvPath -Encoding utf8BOM
     }
 
     $jsonPath = Join-Path $OutputFolder 'summary.json'

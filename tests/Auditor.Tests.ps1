@@ -88,3 +88,12 @@ Describe 'HTML report' {
         $html | Should -Match '&lt;b&gt;x&lt;/b&gt;'
     }
 }
+
+Describe 'Potential savings' {
+    It 'shows zero in the spend currency when nothing is idle' {
+        $cost = @([pscustomobject]@{ Currency = 'BRL'; MonthToDate = 18.59; ByGroup = @() })
+        $s = Get-AuditSummary -Findings @() -CostData $cost
+        $s.PotentialMonthlySavings['BRL'] | Should -Be 0
+        Format-MoneyMap $s.PotentialMonthlySavings | Should -Be 'BRL 0.00'
+    }
+}

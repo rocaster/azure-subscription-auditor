@@ -26,6 +26,9 @@
 .PARAMETER SnapshotAgeDays
     Snapshots older than this are reported. Default: 90
 
+.PARAMETER PassThru
+    Return an object with the output paths and the summary, for use in other scripts.
+
 .EXAMPLE
     Connect-AzAccount -Tenant <tenant-id>
     ./Invoke-AzureAudit.ps1 -SubscriptionId 00000000-0000-0000-0000-000000000000 -ClientName "Contoso"
@@ -40,7 +43,8 @@ param(
     [switch]$SkipCost,
     [switch]$SkipAppSettings,
     [switch]$SkipTags,
-    [switch]$SkipAdvisor
+    [switch]$SkipAdvisor,
+    [switch]$PassThru
 )
 
 $ErrorActionPreference = 'Stop'
@@ -142,4 +146,4 @@ Write-Host ("  Potential savings:   {0} / month" -f (Format-MoneyMap $out.Summar
 Write-Host "  Report: $($out.Html)"
 Write-Host "  CSV:    $($out.Csv)"
 
-$out
+if ($PassThru) { $out }

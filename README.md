@@ -101,6 +101,7 @@ Reports are written to `./reports/audit-<client>-<yyyyMMdd-HHmm>/`.
 | `-SkipAppSettings` | | Do not inspect App Settings |
 | `-SkipTags` | | Do not check tags |
 | `-SkipAdvisor` | | Leave Advisor recommendations out |
+| `-PassThru` | | Return the output paths and summary as an object |
 
 ### Preview the report without Azure
 

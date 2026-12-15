@@ -9,6 +9,26 @@ A read-only PowerShell audit for Azure subscriptions. It finds resources that co
 
 The audit **never changes anything** in the subscription. It only reads through Azure Resource Graph, Cost Management and Azure Advisor.
 
+## Screenshots
+
+> All screenshots use **fictional sample data**. Run `./examples/New-SampleReport.ps1` to build the same report locally.
+
+**Running the audit**
+
+![Console output of a sample audit run](docs/images/console.png)
+
+**Report summary and spend by resource group** (`report.html`)
+
+![Report summary with spend, potential savings and findings by severity](docs/images/report-summary.png)
+
+**Findings with severity, recommendation and monthly cost** (`report.html`)
+
+![Cost and security findings in the HTML report](docs/images/report-findings.png)
+
+**Exported findings opened in a spreadsheet** (`findings.csv`)
+
+![findings.csv opened in a spreadsheet](docs/images/findings-csv.png)
+
 ## What it checks
 
 ### Cost

@@ -99,6 +99,7 @@ function New-AuditHtmlReport {
   .badge.Critical { background:var(--critical); } .badge.High { background:var(--high); }
   .badge.Medium { background:var(--medium); } .badge.Low { background:var(--low); } .badge.Info { background:var(--info); }
   .bar { height:8px; background:var(--accent); border-radius:4px; min-width:2px; }
+  .rule { white-space:nowrap; font-size:12px; }
   .resource { font-weight:600; } .rid { color:var(--muted); font-size:11px; word-break:break-all; }
   .toolbar { margin:8px 0 12px; display:flex; gap:8px; flex-wrap:wrap; }
   .toolbar input, .toolbar select { padding:6px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
@@ -159,7 +160,7 @@ function New-AuditHtmlReport {
 "@)
         foreach ($f in $items) {
             $resource = if ($f.ResourceName) { "<div class='resource'>$(& $e $f.ResourceName)</div><div class='muted'>$(& $e $f.ResourceType)$(if ($f.ResourceGroup) { ' &middot; ' + (& $e $f.ResourceGroup) })</div>" } else { "<div class='muted'>Subscription $(& $e $f.SubscriptionId)</div>" }
-            [void]$sb.Append("<tr><td><span class='badge $($f.Severity)'>$($f.Severity)</span><div class='muted'>$(& $e $f.Rule)</div></td><td>$resource</td><td><b>$(& $e $f.Title)</b><div>$(& $e $f.Detail)</div></td><td>$(& $e $f.Recommendation)</td><td class='num'>$(& $e (Format-AuditMoney -Amount $f.MonthlyCost -Currency $f.Currency))</td></tr>`n")
+            [void]$sb.Append("<tr><td><span class='badge $($f.Severity)'>$($f.Severity)</span><div class='muted rule'>$(& $e $f.Rule)</div></td><td>$resource</td><td><b>$(& $e $f.Title)</b><div>$(& $e $f.Detail)</div></td><td>$(& $e $f.Recommendation)</td><td class='num'>$(& $e (Format-AuditMoney -Amount $f.MonthlyCost -Currency $f.Currency))</td></tr>`n")
         }
         [void]$sb.Append("</tbody></table>`n")
     }

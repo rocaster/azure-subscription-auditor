@@ -1,0 +1,15 @@
+{
+  "Name": "Subscription Auditor (App Settings read)",
+  "IsCustom": true,
+  "Description": "Adds the one permission the Reader role lacks for the audit: listing Web App configuration to detect secrets stored outside Key Vault. Assign together with Reader.",
+  "Actions": [
+    "Microsoft.Web/sites/config/list/action",
+    "Microsoft.Web/sites/config/read"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000"
+  ]
+}

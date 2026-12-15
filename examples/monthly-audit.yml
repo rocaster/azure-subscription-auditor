@@ -1,0 +1,46 @@
+# Example GitHub Actions workflow: runs the audit on the 1st of every month and keeps the report as an artifact.
+# Copy to .github/workflows/monthly-audit.yml in a private repository.
+#
+# Setup (OIDC, no stored secret):
+#   1. Create an app registration / service principal and give it Reader on the subscription.
+#   2. Add a federated credential for this repository (branch main).
+#   3. Add repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID and CLIENT_NAME.
+name: Monthly Azure audit
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true
+
+      - name: Install modules
+        shell: pwsh
+        run: Install-Module Az.Accounts, Az.ResourceGraph -Scope CurrentUser -Force
+
+      - name: Run audit
+        shell: pwsh
+        run: |
+          ./Invoke-AzureAudit.ps1 -SubscriptionId '${{ vars.AZURE_SUBSCRIPTION_ID }}' `
+            -ClientName '${{ vars.CLIENT_NAME }}' -OutputPath ./reports
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azure-audit-report
+          path: reports/
+          retention-days: 90

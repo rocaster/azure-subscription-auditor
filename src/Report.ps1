@@ -19,10 +19,24 @@ function Get-AuditSummary {
     foreach ($cat in $script:Categories) { $byCategory[$cat] = @($Findings | Where-Object Category -eq $cat).Count }
 
     # Potential savings: monthly cost attached to cost findings, grouped by currency.
+    # A resource can be flagged by a COST-* rule and by Advisor at the same time (e.g. a stopped VM
+    # that Advisor also wants to shut down), so each resource counts once, with its largest value.
+    $perResource = @{}
     $savings = [ordered]@{}
     foreach ($f in $Findings | Where-Object { $_.Category -eq 'Cost' -and $null -ne $_.MonthlyCost }) {
         $cur = if ($f.Currency) { $f.Currency } else { '?' }
-        $savings[$cur] = [math]::Round(($savings[$cur] ?? 0) + [double]$f.MonthlyCost, 2)
+        $value = [double]$f.MonthlyCost
+        if ($f.ResourceId) {
+            $key = '{0}|{1}' -f $f.ResourceId.ToLowerInvariant(), $cur
+            if ($perResource.ContainsKey($key)) {
+                if ($value -le $perResource[$key]) { continue }
+                $value -= $perResource[$key]
+                $perResource[$key] += $value
+            } else {
+                $perResource[$key] = $value
+            }
+        }
+        $savings[$cur] = [math]::Round(($savings[$cur] ?? 0) + $value, 2)
     }
 
     $spend = [ordered]@{}

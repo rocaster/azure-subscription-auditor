@@ -78,6 +78,24 @@ Describe 'Get-AuditSummary' {
         $s.BySeverity['Critical'] | Should -Be 1
         $s.TotalFindings | Should -Be 3
     }
+    It 'counts a resource flagged by two rules only once, with the larger value' {
+        $id = '/subscriptions/s/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/vm1'
+        $f = @(
+            New-AuditFinding -Category Cost -Severity High -Rule COST-003 -Title t -Recommendation r -ResourceId $id -MonthlyCost 100 -Currency BRL
+            New-AuditFinding -Category Cost -Severity Medium -Rule ADV-001 -Title t -Recommendation r -ResourceId $id.ToUpperInvariant() -MonthlyCost 40 -Currency BRL
+            New-AuditFinding -Category Cost -Severity Medium -Rule ADV-001 -Title t -Recommendation r -ResourceId "$id-2" -MonthlyCost 30 -Currency BRL
+            New-AuditFinding -Category Cost -Severity Low -Rule COST-005 -Title t -Recommendation r -MonthlyCost 5 -Currency BRL
+        )
+        (Get-AuditSummary -Findings $f).PotentialMonthlySavings['BRL'] | Should -Be 135
+    }
+    It 'keeps the larger value when it comes second' {
+        $id = '/subscriptions/s/resourceGroups/rg/providers/Microsoft.Compute/disks/d1'
+        $f = @(
+            New-AuditFinding -Category Cost -Severity Medium -Rule ADV-001 -Title t -Recommendation r -ResourceId $id -MonthlyCost 20 -Currency BRL
+            New-AuditFinding -Category Cost -Severity Medium -Rule COST-001 -Title t -Recommendation r -ResourceId $id -MonthlyCost 50 -Currency BRL
+        )
+        (Get-AuditSummary -Findings $f).PotentialMonthlySavings['BRL'] | Should -Be 50
+    }
 }
 
 Describe 'HTML report' {
